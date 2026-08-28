@@ -7,3 +7,6 @@ __pycache__/
 
 # Diagnostic screenshots from the Google 3D test
 _screenshots/
+
+# Local test harnesses and screenshot pages
+_*.html

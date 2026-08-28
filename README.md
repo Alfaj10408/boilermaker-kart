@@ -18,13 +18,32 @@ with Three.js. No install, no backend.
 
 ## Current state
 
-This is **Version A**, a driving prototype. It has the car, the chase
-camera, a 2,085 m road loop, terrain, and campus scenery. The race
-itself is not built yet: no countdown, timer, lap counting, or finish
-screen. Those come next.
+**Version B.** Driving, chase camera, a 2,085 m road loop, terrain, and
+a named Purdue campus. The race itself is not built yet: no countdown,
+timer, lap counting, or finish screen. Those come next.
 
 Driving uses a grip limit rather than fixed steering, so the tightest
 corner needs braking from about 150 km/h down to 90.
+
+## Campus landmarks
+
+Twenty named locations line the route, each with a sign you can read
+while driving:
+
+PMU, Memorial Mall, University Hall, Stewart Center, WALC, Bell Tower,
+Engineering Fountain, Purdue Mall, EE, MSEE, Armstrong Hall, Elliott
+Hall of Music, Slayter Hill, Mackey Arena, Ross-Ade Stadium, CoRec,
+John Purdue, Krannert, Lawson, Hicks Library.
+
+The bigger ones have their own shapes rather than being plain boxes:
+Mackey is a ribbed drum under a dome with a hoop out front, Ross-Ade is
+a three-tier oval of stands around a marked field with floodlights,
+University Hall has a cupola, Elliott has a curved shell and a
+colonnade, Armstrong has a moon on a plinth, and EE has a transmission
+mast and a dish.
+
+Landmarks are set well back from the kerb. Anything close to the road
+passes too fast to read.
 
 ## Running it locally
 

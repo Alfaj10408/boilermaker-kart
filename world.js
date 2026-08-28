@@ -1,4 +1,4 @@
-/*
+﻿/*
  * World: sky, lights, terrain, and the scenery that lines the route.
  *
  * Everything here is built from plain shapes and small canvas textures,
@@ -7,6 +7,7 @@
 
 import * as THREE from './vendor/three.module.js';
 import { ROAD, pointBesideRoad } from './track.js';
+import { buildLandmarks } from './landmarks.js';
 
 // Half sizes of the playable area. Hedges mark the edge.
 export const BOUNDS = { x: 520, z: 340 };
@@ -30,15 +31,6 @@ function canvas2d(w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   return { c, g: c.getContext('2d') };
-}
-
-function textureFrom(canvas, repeatX, repeatY) {
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.repeat.set(repeatX, repeatY);
-  tex.anisotropy = 4;
-  return tex;
 }
 
 // ------------------------------------------------------------------
@@ -151,219 +143,6 @@ export function createLights(scene) {
 }
 
 // ------------------------------------------------------------------
-// Buildings
-// ------------------------------------------------------------------
-
-function makeFacadeTexture(wallHex, windowHex, brick) {
-  const { c, g } = canvas2d(128, 128);
-  g.fillStyle = wallHex;
-  g.fillRect(0, 0, 128, 128);
-
-  if (brick) {
-    // Faint brick courses.
-    g.strokeStyle = 'rgba(0,0,0,0.10)';
-    g.lineWidth = 1;
-    for (let y = 0; y < 128; y += 6) {
-      g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke();
-    }
-  }
-
-  // One row of windows per tile.
-  g.fillStyle = windowHex;
-  for (let i = 0; i < 4; i++) {
-    g.fillRect(10 + i * 30, 34, 20, 46);
-  }
-  g.fillStyle = 'rgba(255,255,255,0.22)';
-  for (let i = 0; i < 4; i++) {
-    g.fillRect(10 + i * 30, 34, 20, 10);
-  }
-  // Floor band.
-  g.fillStyle = 'rgba(0,0,0,0.12)';
-  g.fillRect(0, 118, 128, 10);
-
-  return c;
-}
-
-/*
- * A simple campus building: a textured block with a roof slab and a
- * small entrance canopy facing the road.
- */
-function makeBuilding(opts) {
-  const { width, height, depth, wall, glass, brick } = opts;
-  const group = new THREE.Group();
-
-  const canvas = makeFacadeTexture(wall, glass, brick);
-  const floors = Math.max(1, Math.round(height / 4.2));
-
-  const frontTex = textureFrom(canvas, Math.max(1, Math.round(width / 9)), floors);
-  const sideTex = textureFrom(canvas, Math.max(1, Math.round(depth / 9)), floors);
-  const frontMat = new THREE.MeshLambertMaterial({ map: frontTex });
-  const sideMat = new THREE.MeshLambertMaterial({ map: sideTex });
-  const roofMat = new THREE.MeshLambertMaterial({ color: 0x5c5952 });
-
-  const box = new THREE.Mesh(
-    new THREE.BoxGeometry(width, height, depth),
-    [sideMat, sideMat, roofMat, roofMat, frontMat, frontMat]
-  );
-  box.position.y = height / 2;
-  box.castShadow = true;
-  box.receiveShadow = true;
-  group.add(box);
-
-  // Roof lip.
-  const lip = new THREE.Mesh(
-    new THREE.BoxGeometry(width + 0.8, 0.7, depth + 0.8),
-    new THREE.MeshLambertMaterial({ color: 0x4a4842 })
-  );
-  lip.position.y = height + 0.2;
-  lip.castShadow = true;
-  group.add(lip);
-
-  // Entrance canopy on the road-facing side.
-  const canopy = new THREE.Mesh(
-    new THREE.BoxGeometry(Math.min(width * 0.4, 9), 0.5, 3.4),
-    new THREE.MeshLambertMaterial({ color: 0xd9d2bd })
-  );
-  canopy.position.set(0, 3.6, depth / 2 + 1.6);
-  canopy.castShadow = true;
-  group.add(canopy);
-
-  const doors = new THREE.Mesh(
-    new THREE.BoxGeometry(Math.min(width * 0.3, 6.5), 3.2, 0.3),
-    new THREE.MeshLambertMaterial({ color: 0x2f3a44 })
-  );
-  doors.position.set(0, 1.6, depth / 2 + 0.2);
-  group.add(doors);
-
-  return group;
-}
-
-// Generic campus blocks for Version A. Named landmarks come next.
-const BUILDING_PLAN = [
-  { u: 0.030, side: 1, w: 46, h: 17, d: 26, wall: '#9b5b47', glass: '#33414d', brick: true },
-  { u: 0.075, side: -1, w: 34, h: 22, d: 24, wall: '#8f5340', glass: '#2e3b47', brick: true },
-  { u: 0.130, side: 1, w: 54, h: 13, d: 30, wall: '#a8674f', glass: '#37454f', brick: true },
-  { u: 0.185, side: -1, w: 30, h: 27, d: 22, wall: '#7f8a92', glass: '#31424f', brick: false },
-  { u: 0.245, side: 1, w: 40, h: 19, d: 28, wall: '#95563f', glass: '#2f3d49', brick: true },
-  { u: 0.300, side: -1, w: 60, h: 15, d: 34, wall: '#a06249', glass: '#36444e', brick: true },
-  { u: 0.375, side: 1, w: 32, h: 30, d: 24, wall: '#8a939b', glass: '#2d3d4a', brick: false },
-  { u: 0.435, side: -1, w: 44, h: 16, d: 26, wall: '#98593f', glass: '#33404b', brick: true },
-  { u: 0.505, side: 1, w: 38, h: 21, d: 30, wall: '#a2604a', glass: '#354350', brick: true },
-  { u: 0.575, side: -1, w: 52, h: 14, d: 32, wall: '#8e5440', glass: '#2e3c48', brick: true },
-  { u: 0.650, side: 1, w: 36, h: 25, d: 22, wall: '#828d95', glass: '#30404d', brick: false },
-  { u: 0.720, side: -1, w: 48, h: 18, d: 28, wall: '#9d5f46', glass: '#34424d', brick: true },
-  { u: 0.800, side: 1, w: 42, h: 15, d: 26, wall: '#93573f', glass: '#2f3e4a', brick: true },
-  { u: 0.870, side: -1, w: 33, h: 24, d: 23, wall: '#8b949c', glass: '#2e3f4c', brick: false },
-  { u: 0.945, side: 1, w: 50, h: 20, d: 30, wall: '#a3634b', glass: '#36454f', brick: true }
-];
-
-// ------------------------------------------------------------------
-// Landmarks
-// ------------------------------------------------------------------
-
-function makeBellTower() {
-  const group = new THREE.Group();
-  const stone = new THREE.MeshLambertMaterial({ color: 0xd8cdb4 });
-  const trim = new THREE.MeshLambertMaterial({ color: 0x8d7c5e });
-  const roof = new THREE.MeshLambertMaterial({ color: 0x3c4a52 });
-
-  const base = new THREE.Mesh(new THREE.BoxGeometry(11, 2.2, 11), trim);
-  base.position.y = 1.1;
-  base.castShadow = true; base.receiveShadow = true;
-  group.add(base);
-
-  const shaft = new THREE.Mesh(new THREE.BoxGeometry(7.6, 26, 7.6), stone);
-  shaft.position.y = 15;
-  shaft.castShadow = true; shaft.receiveShadow = true;
-  group.add(shaft);
-
-  // Tall arched openings, suggested with recessed panels.
-  for (let i = 0; i < 4; i++) {
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(2.4, 12, 0.4), trim);
-    const a = (i * Math.PI) / 2;
-    panel.position.set(Math.sin(a) * 3.9, 15, Math.cos(a) * 3.9);
-    panel.rotation.y = a;
-    group.add(panel);
-  }
-
-  // Clock faces near the top.
-  const { c, g } = canvas2d(64, 64);
-  g.fillStyle = '#f2ecdb'; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = '#26221c'; g.lineWidth = 4;
-  g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.stroke();
-  g.lineWidth = 4; g.beginPath(); g.moveTo(32, 32); g.lineTo(32, 14); g.stroke();
-  g.lineWidth = 3; g.beginPath(); g.moveTo(32, 32); g.lineTo(46, 38); g.stroke();
-  const clockTex = new THREE.CanvasTexture(c);
-  clockTex.colorSpace = THREE.SRGBColorSpace;
-  const clockMat = new THREE.MeshLambertMaterial({ map: clockTex });
-  for (let i = 0; i < 4; i++) {
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), clockMat);
-    const a = (i * Math.PI) / 2;
-    face.position.set(Math.sin(a) * 3.85, 24.5, Math.cos(a) * 3.85);
-    face.rotation.y = a;
-    group.add(face);
-  }
-
-  const belfry = new THREE.Mesh(new THREE.BoxGeometry(8.8, 3.2, 8.8), trim);
-  belfry.position.y = 29.6;
-  belfry.castShadow = true;
-  group.add(belfry);
-
-  const spire = new THREE.Mesh(new THREE.ConeGeometry(6.6, 9, 4), roof);
-  spire.position.y = 35.7;
-  spire.rotation.y = Math.PI / 4;
-  spire.castShadow = true;
-  group.add(spire);
-
-  const finial = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6),
-    new THREE.MeshLambertMaterial({ color: 0xdaaa00 }));
-  finial.position.y = 40.6;
-  group.add(finial);
-
-  return group;
-}
-
-function makeFountain() {
-  const group = new THREE.Group();
-  const stone = new THREE.MeshLambertMaterial({ color: 0xcfc7b4 });
-  const water = new THREE.MeshLambertMaterial({ color: 0x3f8fc4 });
-
-  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(26, 26, 0.25, 40),
-    new THREE.MeshLambertMaterial({ color: 0xbfb9a8 }));
-  plaza.position.y = 0.12;
-  plaza.receiveShadow = true;
-  group.add(plaza);
-
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(11, 11.4, 1.1, 36), stone);
-  rim.position.y = 0.65;
-  rim.castShadow = true; rim.receiveShadow = true;
-  group.add(rim);
-
-  const pool = new THREE.Mesh(new THREE.CylinderGeometry(10.2, 10.2, 0.9, 36), water);
-  pool.position.y = 0.6;
-  group.add(pool);
-
-  // Stepped centre with jets.
-  const tiers = [[6.0, 1.0, 1.3], [3.6, 1.0, 2.2], [1.8, 1.2, 3.2]];
-  for (const [r, h, y] of tiers) {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.15, h, 24), stone);
-    t.position.y = y;
-    t.castShadow = true;
-    group.add(t);
-  }
-
-  const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, 4.5, 12), water);
-  jet.position.y = 5.8;
-  group.add(jet);
-
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 10), water);
-  cap.position.y = 8.2;
-  group.add(cap);
-
-  return group;
-}
-
-// ------------------------------------------------------------------
 // Scenery placement
 // ------------------------------------------------------------------
 
@@ -383,33 +162,10 @@ export function createScenery(track, roadIndex) {
 
   const groundY = (x, z) => terrainHeight(x, z, roadIndex.nearest(x, z).dist);
 
-  // --- Buildings ---------------------------------------------------
-  for (const b of BUILDING_PLAN) {
-    const setback = ROAD.verge + 8 + b.d / 2;
-    const p = pointBesideRoad(track, b.u, b.side * setback);
-    const mesh = makeBuilding({
-      width: b.w, height: b.h, depth: b.d,
-      wall: b.wall, glass: b.glass, brick: b.brick
-    });
-    mesh.position.set(p.x, groundY(p.x, p.z) - 0.2, p.z);
-    // Face the road.
-    mesh.rotation.y = p.heading + (b.side > 0 ? Math.PI : 0);
-    group.add(mesh);
-    blockers.push({ x: p.x, z: p.z, r: Math.max(b.w, b.d) * 0.75 });
-  }
-
-  // --- Landmarks ---------------------------------------------------
-  const towerAt = pointBesideRoad(track, 0.345, -46);
-  const tower = makeBellTower();
-  tower.position.set(towerAt.x, groundY(towerAt.x, towerAt.z), towerAt.z);
-  group.add(tower);
-  blockers.push({ x: towerAt.x, z: towerAt.z, r: 26 });
-
-  const fountainAt = pointBesideRoad(track, 0.610, 40);
-  const fountain = makeFountain();
-  fountain.position.set(fountainAt.x, groundY(fountainAt.x, fountainAt.z), fountainAt.z);
-  group.add(fountain);
-  blockers.push({ x: fountainAt.x, z: fountainAt.z, r: 30 });
+  // --- Named Purdue landmarks --------------------------------------
+  const named = buildLandmarks(track, groundY);
+  group.add(named.group);
+  for (const b of named.blockers) { blockers.push(b); }
 
   // --- Parking lot -------------------------------------------------
   const lotAt = pointBesideRoad(track, 0.470, -38);

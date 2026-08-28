@@ -950,7 +950,7 @@ The final repository will be pushed to GitHub.
 The intended public URL will have a form similar to:
 
 ```text
-https://USERNAME.github.io/boilermaker-kart/
+https://alfaj10408.github.io/boilermaker-kart/
 ```
 
 The game should open immediately from that URL.
@@ -1011,12 +1011,15 @@ Markdown file on Brightspace.
 
 ### A) Was this fun? Why or why not?
 
-TODO
+Yes, it was fun. I was able to turn a simple idea into a working game using AI.
 
 ### B) What did I learn?
 
-TODO
+I learnt making stuff with prompt. I also learned that building with AI is an iterative process, where I need to test the result, explain what I want changed, refine the prompt.
 
 ### C) What would I do differently?
 
-TODO
+I would start with a clearer visual and technical plan before asking the AI to build the first version. This would help avoid major design changes later and make the development process faster.
+
+
+Link to use: https://alfaj10408.github.io/boilermaker-kart/gr
