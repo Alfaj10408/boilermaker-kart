@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Boilermaker Kart &mdash; Campus Rush</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<div id="game">
+  <canvas id="scene"></canvas>
+
+  <!-- Speed readout -->
+  <div id="hud">
+    <div class="hud-box">
+      <div id="speed-value">0</div>
+      <div class="hud-unit">KM/H</div>
+    </div>
+    <div id="surface"></div>
+  </div>
+
+  <!-- Title and controls -->
+  <div id="intro" class="screen">
+    <h1>BOILERMAKER KART</h1>
+    <h2>Campus Rush</h2>
+    <p class="tagline">Survive Purdue. Win the semester.</p>
+    <button id="start-button" type="button">PRESS SPACE TO DRIVE</button>
+    <ul class="controls">
+      <li><b>W</b> / <b>&uarr;</b> &mdash; Accelerate</li>
+      <li><b>S</b> / <b>&darr;</b> &mdash; Brake and reverse</li>
+      <li><b>A</b> <b>D</b> / <b>&larr;</b> <b>&rarr;</b> &mdash; Steer</li>
+      <li><b>Space</b> &mdash; Handbrake slide</li>
+      <li><b>R</b> &mdash; Back to the start</li>
+    </ul>
+    <p class="version">Version A &mdash; driving prototype</p>
+  </div>
+
+  <!-- Shown until the 3D scene is ready -->
+  <div id="loading" class="screen">
+    <p class="loading-text">Building campus&hellip;</p>
+    <p id="load-error" class="hidden">
+      The game could not start. It needs to be opened through a web
+      server, not by double-clicking the file. Run
+      <code>python3 server.py</code> in this folder, then open
+      <code>http://localhost:8000</code>.
+    </p>
+  </div>
+</div>
+
+<script>
+  // If the module fails to load, explain what to do instead of showing
+  // an empty screen. The usual cause is opening the file directly.
+  window.addEventListener('error', function (e) {
+    var target = e.target;
+    var isScript = target && target.tagName === 'SCRIPT';
+    if (isScript || (e.message && /import|module/i.test(e.message))) {
+      var box = document.getElementById('load-error');
+      var text = document.querySelector('.loading-text');
+      if (box) { box.classList.remove('hidden'); }
+      if (text) { text.textContent = 'Could not start'; }
+    }
+  }, true);
+</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

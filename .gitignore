@@ -1,0 +1,9 @@
+# Local Google Maps API key. Never commit this.
+google-key.local.js
+
+# Python bytecode from server.py
+__pycache__/
+*.pyc
+
+# Diagnostic screenshots from the Google 3D test
+_screenshots/

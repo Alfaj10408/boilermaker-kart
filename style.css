@@ -1,0 +1,190 @@
+/* Boilermaker Kart: Campus Rush - Version A styles */
+
+:root {
+  --black: #14110f;
+  --gold: #daaa00;
+  --soft-gold: #ceb888;
+  --cream: #f3ead3;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0e0d0c;
+  color: var(--cream);
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, Geneva, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- HUD ---------- */
+
+#hud {
+  position: absolute;
+  left: 24px;
+  bottom: 22px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hud-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 18px 10px;
+  background: rgba(20, 17, 15, 0.72);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+}
+
+#speed-value {
+  min-width: 78px;
+  font-family: "Consolas", "Menlo", monospace;
+  font-size: 44px;
+  font-weight: bold;
+  line-height: 1;
+  text-align: right;
+  color: var(--cream);
+}
+
+.hud-unit {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--soft-gold);
+}
+
+#surface {
+  margin-top: 8px;
+  height: 20px;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Overlay screens ---------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  padding: 24px;
+  background: rgba(14, 13, 12, 0.82);
+}
+
+.screen h1 {
+  margin: 0;
+  font-size: clamp(34px, 7vw, 78px);
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-shadow: 0 5px 0 #000;
+}
+
+.screen h2 {
+  margin: 0 0 4px;
+  font-size: clamp(19px, 3.4vw, 33px);
+  font-weight: normal;
+  letter-spacing: 9px;
+  color: var(--cream);
+}
+
+.tagline {
+  margin: 0 0 26px;
+  font-size: clamp(14px, 2.1vw, 20px);
+  font-style: italic;
+  color: var(--soft-gold);
+}
+
+#start-button {
+  padding: 13px 34px;
+  font-family: inherit;
+  font-size: clamp(15px, 2.1vw, 21px);
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: var(--black);
+  background: var(--gold);
+  border: 3px solid var(--cream);
+  border-radius: 12px;
+  cursor: pointer;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+#start-button:hover { background: var(--cream); animation: none; }
+
+@keyframes pulse {
+  50% { transform: scale(1.04); }
+}
+
+.controls {
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(13px, 1.7vw, 16px);
+  line-height: 2;
+  color: var(--soft-gold);
+}
+
+.controls b {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 7px;
+  background: rgba(243, 234, 211, 0.12);
+  border: 1px solid rgba(206, 184, 136, 0.5);
+  border-radius: 5px;
+  color: var(--cream);
+}
+
+.version {
+  margin: 24px 0 0;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: rgba(206, 184, 136, 0.55);
+}
+
+/* ---------- Loading ---------- */
+
+.loading-text {
+  margin: 0;
+  font-size: clamp(16px, 2.4vw, 24px);
+  letter-spacing: 4px;
+  color: var(--soft-gold);
+}
+
+#load-error {
+  max-width: 520px;
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--cream);
+}
+
+#load-error code {
+  padding: 2px 6px;
+  background: rgba(243, 234, 211, 0.14);
+  border-radius: 4px;
+  font-size: 14px;
+}
